@@ -5,6 +5,7 @@
 ![Figure 1: End-to-End MS/MS Structure Elucidation Ecosystem](assets/fig1_ecosystem.png)
 
 [![Release v1.0](https://img.shields.io/badge/Release-v1.0-111827.svg)](https://github.com/mkrishna793/cycle-sheaf/releases/tag/v1.0)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25419865.svg)](https://doi.org/10.5281/zenodo.25419865)
 [![Code License: MIT](https://img.shields.io/badge/Code-MIT-green.svg)](LICENSE)
 [![Paper & Data: CC-BY-4.0](https://img.shields.io/badge/Paper%20%26%20Data-CC--BY--4.0-blue.svg)](LICENSE-CC-BY-4.0)
 [![Hugging Face](https://img.shields.io/badge/Hugging%20Face-itz--mohana-yellow)](https://huggingface.co/itz-mohana)
@@ -12,7 +13,7 @@
 [![Enveda CASMI 2026](https://img.shields.io/badge/Enveda%20CASMI%202026-Solo%20Silver%20(%23219%2F7275)-C0C0C0)](#reference-track--blind-enveda-casmi-2026-appendix-b)
 
 > **v1.0 Release Summary:**
-> - **Manuscript (`v1.0`, 23 pages, Dec 2026):** `CycleSheaf_MS_v3_ApexGen_25M_v1.0.pdf` (attach as a GitHub Release asset on tag `v1.0`; SHA/MD5 verified `277f5d2272231bf7ce1e7e2febd01259`).
+> - **Manuscript (`v1.0`, 23 pages, Dec 2026):** [CycleSheaf_MS_v3_ApexGen_25M_v1.0.pdf](https://github.com/mkrishna793/cycle-sheaf/blob/v1.0/CycleSheaf_MS_v3_ApexGen_25M_v1.0.pdf) — Permanent DOI: [`10.5281/zenodo.25419865`](https://doi.org/10.5281/zenodo.25419865) (MD5 `277f5d2272231bf7ce1e7e2febd01259`).
 > - **Public Weights & Corpus:** [`PerturbMS-25M`](https://huggingface.co/datasets/itz-mohana/perturbms-25m) (6.993 GB), [`CycleSheaf-MS v3`](https://huggingface.co/itz-mohana/apexms-74m-cyclesheaf-v3) (`92,179,637` params, legacy `74m` slug), and [`ApexGen-25M`](https://huggingface.co/itz-mohana/apexgen-25m-stage5) (`25,998,518` params).
 > - **Licensing:** Source code is **MIT** ([`LICENSE`](LICENSE)). Paper, figures, and `PerturbMS-25M` corpus/metadata are **CC-BY-4.0** ([`LICENSE-CC-BY-4.0`](LICENSE-CC-BY-4.0)).
 
@@ -213,8 +214,9 @@ cycle-sheaf/
   year         = {2026},
   month        = dec,
   version      = {v1.0},
-  url          = {https://github.com/mkrishna793/cycle-sheaf},
-  note         = {Weights \& Data: https://huggingface.co/itz-mohana; Repro Kernel: nagabhanuja/massspecgym-official-2990-benchmark}
+  doi          = {10.5281/zenodo.25419865},
+  url          = {https://doi.org/10.5281/zenodo.25419865},
+  note         = {Code: https://github.com/mkrishna793/cycle-sheaf/releases/tag/v1.0; Weights \& Data: https://huggingface.co/itz-mohana; Repro Kernel: nagabhanuja/massspecgym-official-2990-benchmark}
 }
 ```
 
