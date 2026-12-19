@@ -1,0 +1,31 @@
+# Python
+__pycache__/
+*.py[cod]
+*.so
+.venv/
+venv/
+*.egg-info/
+
+# Data, Checkpoints & Secrets
+data/
+checkpoints/
+*.pt
+*.pth
+*.ckpt
+*.parquet
+*.pkl
+*.npz
+*.h5
+*.hdf5
+*.db
+.env
+*.key
+
+# Local / Manuscript Artifacts
+paper/
+*.tex
+*.pdf
+*.bib
+*.zip
+.DS_Store
+.prime-kernel/
