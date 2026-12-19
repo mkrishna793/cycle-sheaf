@@ -1,113 +1,171 @@
 # CycleSheaf-MS v3 & ApexGen-25M (v1.0)
 
-**Physics-grounded foundation models, causal perturbation corpora, and zero-leak evaluation for tandem mass spectrometry (MS/MS) structure elucidation.**
+**Physics-grounded foundation models, causal perturbation corpora, and Zero-Direct-Overlap evaluation for tandem mass spectrometry (MS/MS) structure elucidation.**
 
+![Figure 1: End-to-End MS/MS Structure Elucidation Ecosystem](assets/fig1_ecosystem.png)
+
+[![Release v1.0](https://img.shields.io/badge/Release-v1.0-111827.svg)](https://github.com/mkrishna793/cycle-sheaf/releases/tag/v1.0)
+[![Code License: MIT](https://img.shields.io/badge/Code-MIT-green.svg)](LICENSE)
+[![Paper & Data: CC-BY-4.0](https://img.shields.io/badge/Paper%20%26%20Data-CC--BY--4.0-blue.svg)](LICENSE-CC-BY-4.0)
 [![Hugging Face](https://img.shields.io/badge/Hugging%20Face-itz--mohana-yellow)](https://huggingface.co/itz-mohana)
-[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
-[![MassSpecGym v1.5](https://img.shields.io/badge/MassSpecGym%20v1.5-Zero--Leak%200%2F2998-0F766E)](https://huggingface.co/datasets/itz-mohana/perturbms-25m)
-[![Enveda CASMI 2026](https://img.shields.io/badge/Enveda%20CASMI%202026-Solo%20Silver%20(%23219%2F7275)-C0C0C0)](#blind-competition-validation-enveda-casmi-2026)
+[![MassSpecGym v1.5](https://img.shields.io/badge/MassSpecGym%20v1.5-ZDO%200%2F2998%20Direct-0F766E)](https://huggingface.co/datasets/itz-mohana/perturbms-25m)
+[![Enveda CASMI 2026](https://img.shields.io/badge/Enveda%20CASMI%202026-Solo%20Silver%20(%23219%2F7275)-C0C0C0)](#reference-track--blind-enveda-casmi-2026-appendix-b)
 
-> **Release v1.0 Notice:** All large datasets (Parquet) and neural checkpoints (`.pt`) are hosted on **Hugging Face Hub** (`itz-mohana`). This repository contains the complete model architectures, training scripts, `PerturbMS-25M` dataset-construction pipeline, zero-weight analytical physics engines, and MassSpecGym v1.5 / `SwapGuard` evaluation scripts. No private local files, manuscripts, or raw data shards are stored here.
-
----
-
-## Strict Zero-Leak vs. Reference Separation
-
-To keep all scientific comparisons transparent against *MassSpecGym in the Wild* (v1.5) auditing standards:
-
-- **Zero-Leak Lane:** `CycleSheaf-MS v3`, `ApexGen-25M` (`raw_spec_only` and `cs_only_teacher`), and zero-weight analytical engines (`TopSheaf-DPO v2`, `ACV`, `Q-TopCat v3`, `JMA-ME`). Trained **strictly** on `PerturbMS-25M` (`cv_fold != 4`), audited at **`0 / 2,998` 2D InChIKey-14 overlap** and **`0 / 2,990` Murcko scaffold overlap** against `MassSpecGym1.5.tsv`.
-- **Reference / Competition Lane:** `PhysSpec-ED v2.5` and `DeltaLocalizer-1M`. Pretrained on `ChemBioMS-24M+` (which contains experimental GNPS/MassBank libraries that may overlap MassSpecGym). **Never included in Zero-Leak claims.**
+> **v1.0 Release Summary:**
+> - **Manuscript (`v1.0`, 23 pages, Dec 2026):** `CycleSheaf_MS_v3_ApexGen_25M_v1.0.pdf` (attach as a GitHub Release asset on tag `v1.0`; SHA/MD5 verified `277f5d2272231bf7ce1e7e2febd01259`).
+> - **Public Weights & Corpus:** [`PerturbMS-25M`](https://huggingface.co/datasets/itz-mohana/perturbms-25m) (6.993 GB), [`CycleSheaf-MS v3`](https://huggingface.co/itz-mohana/apexms-74m-cyclesheaf-v3) (`92,179,637` params, legacy `74m` slug), and [`ApexGen-25M`](https://huggingface.co/itz-mohana/apexgen-25m-stage5) (`25,998,518` params).
+> - **Licensing:** Source code is **MIT** ([`LICENSE`](LICENSE)). Paper, figures, and `PerturbMS-25M` corpus/metadata are **CC-BY-4.0** ([`LICENSE-CC-BY-4.0`](LICENSE-CC-BY-4.0)).
 
 ---
 
-## Architecture & Benchmark Highlights
+## One-Block Reproduction Guide
 
-### 1. `CycleSheaf-MS v3` (92.18M Params — Zero-Leak Retrieval Flagship)
-Combines double-precision Kendrick/mass-defect encoding (`ExactFp64MassEncoder`), 4:1 GQA Differential Attention with 5D physical bias (`HyperSpecEncoderV3`), spectrum-conditioned adaptive cellular sheaf message passing (`AdaSheafMolEncoderV3`, rank `r=24`), weight-tied equilibrium peak–bond-cut cross-attention (`EquilibriumBCCACoreV3`), and leave-one-out cross-isomer differential attention (`IsoDiffArenaV3`).
+Reproduce the full `N = 2,990` MassSpecGym v1.5 RDKit IK14 benchmark, pull public v1.0 assets, and run the official verification & audit scripts from the Kaggle reproduction kernel [`nagabhanuja/massspecgym-official-2990-benchmark`](https://www.kaggle.com/code/nagabhanuja/massspecgym-official-2990-benchmark):
 
-![CycleSheaf-MS v3 Architecture and MassSpecGym Results](assets/fig1_cyclesheaf_master.png)
+```bash
+# 1. Clone v1.0 release & install dependencies
+git clone --branch v1.0 https://github.com/mkrishna793/cycle-sheaf.git && cd cycle-sheaf
+pip install -r requirements.txt
 
-### 2. `ApexGen-25M` (26.00M Params — Zero-Leak Stoichiometric De Novo Decoder)
-Compact TPU v5e-1 encoder–decoder featuring `DoubleSingleMassEmbed`, `MassDiffSheafAttention`, a zero-initialized `DualFoundationBridge` with 4-way teacher dropout, `AdaRMSNorm` conditioned on live remaining stoichiometry ($s_t \in \mathbb{R}^{16}$), and `DualStreamChemicalCrossAttention`.
+# 2. Download public Zero-Direct-Overlap (ZDO) weights & corpus from Hugging Face Hub
+hf download itz-mohana/apexms-74m-cyclesheaf-v3 --repo-type model --local-dir ./checkpoints/cyclesheaf_v3
+hf download itz-mohana/apexgen-25m-stage5       --repo-type model --local-dir ./checkpoints/apexgen_25m
+hf download itz-mohana/perturbms-25m            --repo-type dataset --local-dir ./data/perturbms_25m
 
-![ApexGen-25M Architecture and Full N=2,990 De Novo Results](assets/fig2_apexgen_master.png)
+# 3. Pull & run the official Kaggle reproduction kernels (free 2xT4 GPU)
+kaggle kernels output nagabhanuja/massspecgym-official-2990-benchmark -p ./repro_outputs/retrieval_2990
+kaggle kernels output nagabhanuja/massspecgym-v1-5-de-novo-2990-top10 -p ./repro_outputs/denovo_2990
 
-### 3. `PhysSpec-ED v2.5` (78.67M) + `DeltaLocalizer-1M` (0.82M) — Reference / CASMI 2026
-Reference backbone pretrained on `ChemBioMS-24M+` (GeMS-24M + 11 experimental libraries + 1.06M enzymatic $\Delta$-pairs), achieving a **Solo Silver Medal (Rank 219 / 7,275, Top 3.0%, Private LB 0.387, +753 jump)** in Enveda CASMI 2026.
+# 4. Re-score official v1.5 RDKit IK14 retrieval (1,000x bootstrap CIs), SwapGuard & de novo
+python evaluation/verify_massspecgym_v15_retrieval.py
+python evaluation/run_massspecgym_swapguard.py
+python evaluation/score_v15_denovo_2990.py
+```
 
-![PhysSpec-ED v2.5 Reference Circuit and CASMI 2026 Validation](assets/fig3_physspec_casmi_master.png)
+---
 
-### 4. Dual ~25M Corpora (`PerturbMS-25M` & `ChemBioMS-24M+`)
-Mechanistic 4-case `CausalDiffTransport` with dual-simulator consensus (`FIORA_OS` $\cap$ `Q-TopCat v3`, 87.96% pass rate, mean explained TIC 0.9221), Extended Hückel quantum descriptors, and hard Fold-4 quarantine against MassSpecGym v1.5.
+## Zero-Direct-Overlap (ZDO) vs. Reference Quarantine
 
-![PerturbMS-25M and ChemBioMS-24M+ Pipelines and Distributions](assets/fig4_perturbms_datasets_master.png)
+To comply with *MassSpecGym in the Wild* (v1.5) auditing standards, every asset is partitioned into two strictly separated tracks:
+
+- **Zero-Direct-Overlap (ZDO) Suite (Main Paper):**
+  - [`PerturbMS-25M`](https://huggingface.co/datasets/itz-mohana/perturbms-25m) (`cv_fold != 4` for training): **`0 / 2,998` direct 2D InChIKey-14 overlap** and **`0 / 2,990` Bemis–Murcko scaffold overlap** against `MassSpecGym1.5.tsv`.
+  - [`CycleSheaf-MS v3`](https://huggingface.co/itz-mohana/apexms-74m-cyclesheaf-v3) (`92,179,637` params; legacy `74m` repo slug) + zero-weight analytical rerankers (`TopSheaf-DPO v2`, `ACV`, `w = 0.18`).
+  - [`ApexGen-25M`](https://huggingface.co/itz-mohana/apexgen-25m-stage5) (`25,998,518` params) evaluated in `0-teacher raw` and `CS-only teacher` modes (Reference branch disabled in ZDO).
+  - **Honest indirect-leakage disclosure:** `PerturbMS-25M` Tiers 2–3 (`21.37M / 25.37M` pairs) use pretrained `FIORA_OS` for dual-simulator consensus filtering and Step-4 novel-cleavage insertion. Because public `FIORA_OS` weights were pretrained on open MS/MS repositories that partially overlap MassBank, GNPS, and MassSpecGym, we deliberately label these models **Zero-Direct-Overlap (ZDO)** rather than strictly leak-free. Stage-3 `Cycle-GRPO` makes **zero external `FIORA_OS` calls** (`fiora_sim` in legacy code is deterministic fragment-cleavage agreement `s_frag`).
+- **Reference / CASMI 2026 Track (Appendix B Only — Kept Private):**
+  - `ChemBioMS-24M+` (`itz-mohana/chembioms-24m`, *private*, `23.08 GB`) overlaps MassSpecGym v1.5 at **`2,968 / 2,990` (`99.26%`) raw IK14** and **`2,981 / 2,990` (`99.70%`) tautomer IK14**.
+  - `PhysSpec-ED v2.5` + `DeltaLocalizer-1M` (`itz-mohana/physspec-v25-ckpts`, *private*) are strictly excluded from all ZDO claims and reported solely in Appendix B for the blind Enveda CASMI 2026 benchmark.
 
 ---
 
 ## Hosted Datasets & Model Checkpoints (Hugging Face Hub)
 
-| Kind | Hugging Face Repo | Size / Params | Lane |
-| :--- | :--- | :--- | :--- |
-| Dataset | [`itz-mohana/perturbms-25m`](https://huggingface.co/datasets/itz-mohana/perturbms-25m) | 6.99 GB (25.37M transitions, 4.89M mols) | **Zero-Leak** |
-| Model | [`itz-mohana/apexms-74m-cyclesheaf-v3`](https://huggingface.co/itz-mohana/apexms-74m-cyclesheaf-v3) | 92,179,637 params (`d=512`, GQA 8:2) | **Zero-Leak** |
-| Model | [`itz-mohana/apexgen-25m-stage5`](https://huggingface.co/itz-mohana/apexgen-25m-stage5) | 25,998,518 params (`d=384`, GQA 6:2) | **Zero-Leak\*** |
-| Dataset | [`itz-mohana/chembioms-24m`](https://huggingface.co/datasets/itz-mohana/chembioms-24m) | 23.08 GB (21.95M GeMS + 2.34M exp.) | Reference |
-| Model | [`itz-mohana/physspec-v25-ckpts`](https://huggingface.co/itz-mohana/physspec-v25-ckpts) | 78,665,265 + 821,760 params | Reference |
+| Kind | Repository | Size / Params | Visibility | Lane |
+| :--- | :--- | :--- | :---: | :--- |
+| Dataset | [`itz-mohana/perturbms-25m`](https://huggingface.co/datasets/itz-mohana/perturbms-25m) | `6.993 GB` (`25.37M` transitions, `4.89M` mols) | Public | **ZDO** (`0/2,998` direct) |
+| Model | [`itz-mohana/apexms-74m-cyclesheaf-v3`](https://huggingface.co/itz-mohana/apexms-74m-cyclesheaf-v3) | `92,179,637` params (`d=512`, GQA 8:2)\* | Public | **ZDO** Retrieval |
+| Model | [`itz-mohana/apexgen-25m-stage5`](https://huggingface.co/itz-mohana/apexgen-25m-stage5) | `25,998,518` params (`d=384`, GQA 6:2) | Public | **ZDO** De Novo |
+| Dataset | `itz-mohana/chembioms-24m` | `23.08 GB` (`21.95M` GeMS + `2.34M` exp.) | Private | Ref. (`99.26%` ovl.) |
+| Model | `itz-mohana/physspec-v25-ckpts` | `78,665,265` + `821,760` params | Private | Ref. / CASMI 2026 |
 
-*\*`ApexGen-25M` is Zero-Leak in `raw_spec_only` (0 teachers) and `cs_only_teacher` modes. Note: private repos require HF access if not yet toggled public.*
-
-Download any asset via `huggingface_hub`:
-
-```python
-from huggingface_hub import snapshot_download
-
-# Zero-Leak corpus (Parquet shards)
-snapshot_download("itz-mohana/perturbms-25m", repo_type="dataset", local_dir="./data/perturbms_25m")
-
-# Zero-Leak CycleSheaf-MS v3 checkpoint
-snapshot_download("itz-mohana/apexms-74m-cyclesheaf-v3", repo_type="model", local_dir="./checkpoints/cyclesheaf_v3")
-```
+*\*The Hugging Face repository `itz-mohana/apexms-74m-cyclesheaf-v3` retains a legacy `74m` slug while hosting the exact `92,179,637`-parameter (`92,179,230` learnable) checkpoint.*
 
 ---
 
-## Verified Benchmark Results
+## Key Verified Results (`MassSpecGym v1.5 RDKit IK14`, `N = 2,990`)
 
-### Official MassSpecGym v1.5 Molecule Retrieval (`N = 2,990`, RDKit IK14)
+### 1. Molecule Retrieval (`1,000×` Bootstrap 95% CIs)
 
-| Subset (`N`) | Model | Hit@1 (%) | Hit@5 (%) | Hit@20 (%) | MRR@25 |
+| Regime / Model | Lane | Hit@1 (%) | Hit@5 (%) | Hit@20 (%) | MRR@25 |
 | :--- | :--- | :---: | :---: | :---: | :---: |
-| Full (`2,990`) | DreaMS + ChemBERTa (corr.) | 6.70 | 19.82 | 40.62 | — |
-| Full (`2,990`) | MIST (no aug.) | 9.57 | 22.11 | 41.12 | — |
-| Full (`2,990`) | ICEBERG | 36.18 | 60.70 | 78.83 | — |
-| Full (`2,990`) | GLACIER | 39.47 | 63.50 | 80.46 | — |
-| Full (`2,990`) | ApexGen-25M (`raw`, 0 teachers, ZL) | 9.46 | 26.86 | 52.14 | 0.1828 |
-| Full (`2,990`) | CycleSheaf-MS v3 Solo (ZL) | 36.66 | 69.80 | 86.92 | 0.5112 |
-| Full (`2,990`) | **CycleSheaf-MS v3 + TopSheaf/ACV (ZL)** | **39.26** | **72.07** | **86.92** | **0.5344** |
-| `tani070` (`2,240`) | **CycleSheaf-MS v3 + TopSheaf/ACV (ZL)** | **44.38** | **76.12** | **88.62** | **0.5798** |
-| `min_MCES >= 10` (`2,730`) | **CycleSheaf-MS v3 + TopSheaf/ACV (ZL)** | **41.28** | **73.96** | **87.77** | **0.5536** |
-| Novel Scaffolds (`1,572`) | **CycleSheaf-MS v3 + TopSheaf/ACV (ZL)** | **45.29** | **76.27** | **88.36** | **0.5865** |
+| DreaMS | Published (all spec.) | 6.70 | 19.82 | 40.62 | — |
+| MIST (no-aug) | Published (all spec.) | 9.57 | 22.11 | 41.12 | — |
+| ICEBERG | Published (all spec.) | 36.18 | 60.70 | 78.83 | — |
+| GLACIER | Published (all spec.) | 39.47 | 63.50 | 80.46 | — |
+| MIST (4M-aug) | Published (all spec.) | **40.31** | 58.87 | 73.02 | — |
+| ApexGen-25M (0-teacher) | ZDO (`N = 2,990`) | 9.43 `[8.39, 10.54]` | 26.29 | 51.54 | 0.1814 |
+| ApexGen-25M (CS-only) | ZDO (`N = 2,990`) | 9.33 `[8.33, 10.40]` | 26.35 | 51.77 | 0.1796 |
+| TopSheaf+ACV (CS Top-20 rerank only) | ZDO (`N = 2,990`) | 26.25 `[24.62, 27.83]` | 63.24 | 86.92 | 0.4274 |
+| CycleSheaf-MS v3 (Solo) | ZDO (`N = 2,990`) | 36.92 `[35.05, 38.63]` | 69.83 | 86.92 | 0.5128 |
+| **CycleSheaf-MS v3 + TopSheaf/ACV** | **ZDO (`N = 2,990`)** | **39.26** `[37.36, 40.94]` | **72.07** | **86.92** | **0.5344** |
+| CS-v3 + TopSheaf/ACV (`tani070`) | ZDO (`N = 2,240`) | 44.38 `[42.37, 46.56]` | 76.12 | 88.62 | 0.5798 |
+| CS-v3 + TopSheaf/ACV (`min_MCES >= 10`) | ZDO (`N = 2,730`) | 41.28 `[39.27, 43.04]` | 73.96 | 87.77 | 0.5536 |
+| CS-v3 + TopSheaf/ACV (Novel Scaffold) | ZDO (`N = 1,572`) | 45.29 `[42.94, 47.65]` | 76.27 | 88.36 | 0.5865 |
+| PhysSpec-ED v2.5 (Ref.\*) | `99.26%` raw ovl. | 37.06 `[35.25, 38.70]` | 72.44 | 91.77 | 0.5261 |
+| All-3 Fused (Ref.\*) | `99.26%` raw ovl. | 45.92 `[44.05, 47.66]` | 81.51 | 94.38 | 0.6117 |
 
-- **`SwapGuard` Anti-Shortcut Check (threshold `MRR@25 <= 0.100`):** Live `CycleSheaf-MS v3` cross-query swap (`N=48`) dropped `0.6014 → 0.0697` (**PASS**); full `N=2,990` permutation (100 seeds) gave `0.0775–0.0782` across all 5 Zero-Leak models (**PASS**).
+- **vs. `MIST (4M-aug)`:** Trails Hit@1 by `-1.05 pp` while leading Hit@5 by **`+13.20 pp`** and Hit@20 by **`+13.90 pp`**.
+- **vs. `GLACIER`:** Matches Hit@1 within `0.21 pp` (overlapping 95% CI) while leading Hit@5 by **`+8.57 pp`** and Hit@20 by **`+6.46 pp`**.
+- **Reconciliation (`v1.0 raw` / `v1.5 IK14` / `tautomer` Hit@1):** `CycleSheaf-MS v3 + TopSheaf/ACV`: `39.60%` / `39.26%` / `40.80%`; `PhysSpec-ED v2.5 (Ref.*)`: `37.22%` / `37.06%` / `38.43%`.
 
-### Full MassSpecGym v1.5 Candidate-Free De Novo (`N = 2,990`, `beam = 10`)
+### 2. Diagnostic Generalization Audits (`Figures 6 & 7`)
 
-| Model / Split | `N` | Valid (%) | Formula (%) | Top-1 / 10 IK14 | Top-1 Tani. | Top-10 Tani. | Top-1 / 10 MCES |
-| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| SMILES Transformer | 2,990 | — | — | 0.00 / 0.00% | 0.03 | 0.10 | 79.39 / 52.13 |
-| MSNovelist | 2,990 | — | — | 0.00 / 0.00% | 0.06 | 0.15 | 45.55 / — |
-| DiffMS | 2,990 | — | — | **2.30 / 4.25%** | **0.28** | **0.39** | **18.45 / 14.73** |
-| ApexGen-25M (`raw`, full) | 2,990 | 97.39 | 72.01 | 0.03 / 0.03% | 0.1742 | 0.2110 | 40.95 / 36.04 |
-| ApexGen-25M (`cs_only`, full) | 2,990 | **98.03** | 71.67 | 0.00 / 0.03% | 0.1739 | 0.2111 | 40.64 / 35.67 |
-| ApexGen-25M (`raw`, `tani070`) | 2,240 | 98.48 | **75.58** | 0.04 / 0.04% | 0.1745 | 0.2135 | 37.84 / 32.83 |
-| ApexGen-25M (`cs_only`, `tani070`) | 2,240 | **98.71** | 75.31 | 0.00 / 0.04% | 0.1729 | 0.2123 | 37.73 / 32.73 |
+- **Top-20 physics weight sweep (`w = 0.00..0.50`):** Broad plateau across `w in [0.05, 0.25]` (`36.92% -> 39.26%` at `w = 0.18`; exact McNemar `+199 / -129`, `p = 1.32e-4`). Component ablation: `TopSheaf-DPO v2` alone `+2.04 pp`, `ACV` alone `+0.04 pp`, combined `+2.34 pp`.
+- **Equilibrium recurrence depth sweep (`T_max`, `N = 100`, zero retraining):** Hit@1 rises from **`17.0%` (`T_max = 1`)** → `13.0%` (`T_max = 2`) → `29.0%` (`T_max = 4`) → `36.0%` (`T_max = 6`) → **`38.0%` (`T_max = 10`)** (`+21.0 pp` with zero added parameters).
+- **Live cross-query `SwapGuard` (`N = 150`, `>=25` candidates):** Swapping the input spectrum collapses MRR@25 **`7.1×`** from **`0.4698` (`[0.4090, 0.5362]`)** to **`0.0666` (`[0.0378, 0.0975]`)**, passing `<= 0.100`.
+- **Intra-pool decoy-hardness confounder audit:** Hit@1 still rises monotonically with `min_MCES` inside every **max decoy-Tanimoto quartile** (`Q1: 48.5->61.7%`, `Q2: 26.8->57.0%`, `Q3: 17.1->30.9%`, `Q4: 5.1->20.5%`).
+- **2×2 elemental × adduct failure diagnosis:** `Non-CHO [M+H]+`: `43.85%` (`n=2,559`) | `Non-CHO [M+Na]+`: `23.94%` (`n=71`) | `CHO-only [M+H]+`: `13.70%` (`n=219`) | `CHO-only [M+Na]+`: **`3.55%`** (`n=141`; physics reranking hurts this slice by `-4.25 pp`).
 
-- **75 / 98** unique valid exact-formula `ApexGen-25M` de novo SMILES returned **0 matches** across 7.45M molecules (`PerturbMS-25M` + `ChemBioMS-24M+` + MassSpecGym GT).
+### 3. Candidate-Free De Novo Generation (`N = 2,990`, `beam = 10`)
 
-### Blind Competition Validation: Enveda CASMI 2026
+| Model | Valid Top-1 (%) | Exact Formula (%) | Top-1 / Top-10 IK14 (%) | Top-1 / Top-10 Tani | Top-1 / Top-10 MCES |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| SMILES Transformer | — | — | `0.00 / —` | `0.03 / 0.10` | `79.4 / 52.1` |
+| MSNovelist | — | — | `0.00 / —` | `0.06 / 0.15` | `45.6 / —` |
+| **DiffMS (ICML 2025)** | — | — | **`2.30 / 4.25`** | **`0.28 / 0.39`** | **`18.5 / 14.7`** |
+| ApexGen-25M (0-teacher raw) | 97.39 | **72.01** (`2,153`) | `0.03 / 0.03` | `0.174 / 0.211` | `40.9 / 36.0` |
+| ApexGen-25M (CS-only teacher) | **98.03** | 71.67 (`2,143`) | `0.00 / 0.03` | `0.174 / 0.211` | `40.6 / 35.7` |
 
-- **Official Placement:** **Solo Silver Medal — Rank 219 / 7,275 teams (Top 3.0%, Private LB 0.387, +753 jump)**.
-- **`PhysSpec-ED v2.5` solo stability:** Public `0.309` → Private `0.296` (only `-0.013` shift).
-- **Post-competition `Bench-U2` (`N=276` strictly unseen) `V26B` ablation:** Removing popularity-biased Stage-1 anchors and adding bilateral absent-peak disproof lifted MRR@25 from `0.0986` (`V25`) to **`0.1770` (+79.5%, NP `0.2070`, Non-NP `0.1397`, `SwapGuard = 0.0226`)**.
+- **Full `N = 2,990` top-1 beam non-memorization audit:** `2,152 / 2,153` (`0-teacher raw`, med. Tani `0.171`) and `2,143 / 2,143` (`CS-only`, med. Tani `0.169`) exact-formula top-1 beams are absent from both `PerturbMS-25M` (20 shards) and MassSpecGym v1.5 GT. These are *non-memorized approximate structural proposals*, not discovered natural products.
+
+---
+
+## Visual Overview of v1.0 Figures
+
+<details>
+<summary><b>PerturbMS-25M &amp; ChemBioMS-24M+ Pipelines (Paper Figure 2)</b></summary>
+
+![PerturbMS-25M and ChemBioMS-24M+ Pipelines](assets/fig4_perturbms_datasets_master.png)
+</details>
+
+<details>
+<summary><b>CycleSheaf-MS v3 Code-Exact Circuit &amp; MassSpecGym v1.5 Overview (Paper Figure 3)</b></summary>
+
+![CycleSheaf-MS v3 Neural Circuit](assets/fig1_cyclesheaf_master.png)
+</details>
+
+<details>
+<summary><b>ApexGen-25M Circuit &amp; De Novo Evaluation (Paper Figure 4)</b></summary>
+
+![ApexGen-25M Circuit and De Novo](assets/fig2_apexgen_master.png)
+</details>
+
+<details>
+<summary><b>Equilibrium Depth Sweep &amp; Live SwapGuard (Paper Figure 6)</b></summary>
+
+![SOTA Comparison, T_max Sweep and Live SwapGuard](assets/fig6_sota_and_swapguard.png)
+</details>
+
+<details>
+<summary><b>Diagnostic Generalization Audits (Paper Figure 7)</b></summary>
+
+![Diagnostic Generalization Audits](assets/fig7_diagnostic_audits.png)
+</details>
+
+<details>
+<summary><b>Quarantined Reference Track: PhysSpec-ED v2.5 &amp; CASMI 2026 Silver (Paper Figure 13)</b></summary>
+
+![PhysSpec-ED v2.5 and CASMI 2026](assets/fig3_physspec_casmi_master.png)
+</details>
+
+---
+
+## Reference Track & Blind Enveda CASMI 2026 (Appendix B)
+
+- **Official Placement:** **Solo Silver Medal — Rank 219 / 7,275 teams (Top 3.0%, Private LB `0.387`, Public LB `0.532`, +753 jump)**.
+- **`PhysSpec-ED v2.5` solo stability:** Public `0.309` → Private `0.296` (only `-0.013` shift vs. `-0.145` for heavy blends).
+- **Post-competition `Bench-U2` (`N = 276` strictly unseen) `V26B` ablation:** Removing Stage-1 popularity anchors (`rr25`, `rr41`) lifted MRR@25 from `0.0986` → **`0.1770` (`+79.5%`)**, with swapped-spectrum MRR@25 `0.0226`.
 
 ---
 
@@ -115,78 +173,34 @@ snapshot_download("itz-mohana/apexms-74m-cyclesheaf-v3", repo_type="model", loca
 
 ```text
 cycle-sheaf/
-├── models/                       # Core PyTorch neural architectures
-│   ├── cyclesheaf_ms_v3.py       # 92.18M retrieval + equilibrium BCCA + BondFlow
-│   ├── apexgen_25m_torch.py      # 26.00M stoichiometric SMILES encoder-decoder
-│   ├── apexgen_25m_vocab.py      # Formula-constrained SMILES vocabulary & state
-│   ├── physspec_ed_v25.py        # 78.67M Reference backbone (PosetDiff + ColBERT)
-│   └── phys_spec_ed.py           # Shared base physics layers
-├── training/                     # Multi-stage training scripts (Modal/A100/TPU v5e-1)
-│   ├── train_cyclesheaf_v3_modal.py
-│   ├── apexgen_25m_jax.py
-│   ├── train_apexgen_25m_tpu.py
-│   ├── train_apexgen_phase2_rank1_tpu.py
-│   ├── align_apexgen_foundation_adapter.py
-│   ├── build_phase2_foundation_cache.py
-│   ├── perturbms_stage5_loader.py
-│   ├── train_physspec_v25.py
-│   ├── train_delta_localizer_1m.py
-│   └── scripts/                  # Colab A100 Stage-3 (GRPO) & Stage-4 (SWA)
-├── datasets/perturbms_25m/       # End-to-end PerturbMS-25M builder & audit suite
-├── physics/                      # Zero-weight analytical chemistry engines
-│   ├── topsheaf_dpo_engine.py    # 1/2-cut subgraph sheaf cohomology & DPO edits
-│   ├── qtopcat_v3_solver.py      # Hoffmann EHT MO + protomer ensemble RRKM
-│   └── jma_me_deisotope.py       # 13C M+1 / M+2 isotope witness deisotoper
-├── inference/                    # Inference & V26B pure-physics ranker
-│   ├── cyclesheaf_v3_infer.py
-│   └── apex_v26_firstplace_ranker.py
-├── evaluation/                   # MassSpecGym v1.5, SwapGuard & de novo scorers
-│   ├── verify_massspecgym_v15_retrieval.py
-│   ├── run_massspecgym_swapguard.py
-│   └── score_v15_denovo_2990.py
-└── assets/                       # 4 publication-grade 4-panel master diagrams
+├── LICENSE                         # MIT License (code)
+├── LICENSE-CC-BY-4.0               # CC-BY-4.0 License (paper, figures & PerturbMS-25M data)
+├── requirements.txt
+├── models/                         # PyTorch neural architectures
+│   ├── cyclesheaf_ms_v3.py         # 92.18M retrieval + equilibrium BCCA + BondFlow
+│   ├── apexgen_25m_torch.py        # 26.00M stoichiometric SMILES encoder-decoder
+│   ├── apexgen_25m_vocab.py        # Formula-constrained vocabulary & stoichiometric state
+│   ├── physspec_ed_v25.py          # 78.67M Reference backbone (PosetDiff + ColBERT)
+│   └── phys_spec_ed.py
+├── training/                       # Multi-stage training scripts (Modal L4 / A100 / TPU v5e-1)
+├── datasets/perturbms_25m/         # End-to-end PerturbMS-25M builder & 8-gate audit suite
+├── physics/                        # Zero-weight analytical chemistry engines
+│   ├── topsheaf_dpo_engine.py      # 1/2-cut subgraph topology & DPO heuristics
+│   ├── qtopcat_v3_solver.py        # EHT MO + protomer ensemble RRKM solver
+│   └── jma_me_deisotope.py         # 13C M+1 / M+2 witness deisotoper
+├── inference/                      # CycleSheaf inference & V26B pure-physics ranker
+├── evaluation/                     # MassSpecGym v1.5, SwapGuard & de novo scorers
+└── assets/                         # Final v1.0 publication figures (CC-BY-4.0)
 ```
-
----
-
-## Quickstart
-
-```bash
-git clone https://github.com/mkrishna793/cycle-sheaf.git
-cd cycle-sheaf
-pip install -r requirements.txt
-```
-
-```python
-import torch
-from models.cyclesheaf_ms_v3 import CycleSheafMSv3, CycleSheafV3Config
-from models.apexgen_25m_torch import ApexGen25M, ApexGen25MConfig
-
-cs_model = CycleSheafMSv3(CycleSheafV3Config())
-ag_model = ApexGen25M(ApexGen25MConfig())
-print(f"CycleSheaf-MS v3 params: {sum(p.numel() for p in cs_model.parameters()):,}")
-print(f"ApexGen-25M params     : {sum(p.numel() for p in ag_model.parameters()):,}")
-```
-
-**Training & Evaluation Entry Points:**
-- `CycleSheaf-MS v3` Stages 1–2: `training/train_cyclesheaf_v3_modal.py`
-- `CycleSheaf-MS v3` Stage 3 (Cycle-GRPO) & Stage 4 (SWA): `training/scripts/colab_stage3_a100.py`, `training/scripts/colab_stage4_denovo.py`
-- `ApexGen-25M` TPU v5e-1 Phase 1 (JAX `bf16`) & Phase 2 (SimPO/InfoNCE/VICReg/V-REx): `training/train_apexgen_25m_tpu.py`, `training/train_apexgen_phase2_rank1_tpu.py`
-- `PerturbMS-25M` builder pipeline: `datasets/perturbms_25m/00_download_open_sources.py` → `05_assemble_tables_and_arenas.py` → `audit_perturbms_25m.py`
-- Zero-Leak v1.5 audit & `SwapGuard`: `evaluation/verify_massspecgym_v15_retrieval.py`, `evaluation/run_massspecgym_swapguard.py`
 
 ---
 
 ## Honest Limitations & Version 2.0 Roadmap
 
-- **Canonical atom order in `BondFlowDecoder`:** In v1.0, `CycleSheaf-MS v3`'s `BondFlowDecoder` achieved 96.0% valence validity (54.5% RDKit SMILES) in canonical-order Stage-4 validation, but dropped to 0% raw RDKit validity in a blind 20-molecule probe on unsorted heavy-atom multisets. `ApexGen-25M` is used for all blind de novo benchmarks.
-- **Exact-match frontier in de novo SMILES:** `ApexGen-25M` (26M) reaches 97.4–98.0% validity and beats SMILES Transformer and MSNovelist, but trails diffusion-based DiffMS on exact IK14 recovery.
-- **`[M+Na]+` adduct fragility:** Sodium adducts remain substantially harder than protonated `[M+H]+` spectra across all Zero-Leak models.
-
-**Upcoming Version 2.0:**
-1. **`ApexGen v2`:** Stochastic 512-sample PMI reranking ($\log p(m\mid s) - \log p(m)$) + bilateral absent-peak disproof (`p_absent`) + scaled multi-CE graph-to-SMILES pretraining.
-2. **`CycleSheaf-MS v4`:** Random atom-permutation training for a truly blind, permutation-invariant `BondFlowDecoder`.
-3. **Alkali-cation physics:** Expanded `[M+Na]+` transport pairs and chelation priors in `PerturbMS`.
+1. **Indirect `FIORA_OS` distillation risk:** Tiers 2–3 of `PerturbMS-25M` use pretrained `FIORA_OS`; v2.0 will re-synthesize them with a MassSpecGym-excluded forward simulator and strictly discard partially cut edits in Step 2 of `CausalDiffTransport`.
+2. **Data-scale confound & training ablations:** v2.0 will add data-matched `Graphormer` / MassSpecGym-only `CycleSheaf` controls and reduced-scale ablations for AdaSheaf, IsoDiffArena, `Cycle-GRPO`, EHT features, and `AdaRMSNorm`.
+3. **De novo gap vs. `DiffMS`:** `ApexGen-25M` trails `DiffMS` on exact match (`0.03%` vs. `2.30%` Top-1) and Tanimoto (`0.174` vs. `0.28`); `BondFlowDecoder` collapses to `0%` raw RDKit validity on blind unsorted heavy-atom multisets (vs. `96.0%` valence / `54.5%` RDKit under canonical ordering).
+4. **`CHO-only × [M+Na]+` fragility:** Oxygenated hydrocarbons fail even under protonation (`13.70%` vs. `43.85%`), and `CHO-only [M+Na]+` drops to `3.55%`.
 
 ---
 
@@ -194,13 +208,17 @@ print(f"ApexGen-25M params     : {sum(p.numel() for p in ag_model.parameters()):
 
 ```bibtex
 @misc{nannuru2026cyclesheaf,
-  title  = {CycleSheaf-MS v3 \& ApexGen-25M (v1.0): Physics-Grounded Foundation Models, Causal Perturbation Corpora, and Zero-Leak Evaluation for Tandem Mass Spectrometry Structure Elucidation},
-  author = {Nannuru, Mohana Krishna},
-  year   = {2026},
-  url    = {https://github.com/mkrishna793/cycle-sheaf}
+  title        = {CycleSheaf-MS v3 \& ApexGen-25M (v1.0): Physics-Grounded Foundation Models, Causal Perturbation Corpora, and Zero-Direct-Overlap Evaluation for Tandem Mass Spectrometry},
+  author       = {Nannuru, Mohana Krishna},
+  year         = {2026},
+  month        = dec,
+  version      = {v1.0},
+  url          = {https://github.com/mkrishna793/cycle-sheaf},
+  note         = {Weights \& Data: https://huggingface.co/itz-mohana; Repro Kernel: nagabhanuja/massspecgym-official-2990-benchmark}
 }
 ```
 
 ## License
 
-Released under the [MIT License](LICENSE).
+- **Code:** [MIT License](LICENSE)
+- **Paper, Figures & `PerturbMS-25M` Corpus/Metadata:** [Creative Commons Attribution 4.0 International (CC-BY-4.0)](LICENSE-CC-BY-4.0)
