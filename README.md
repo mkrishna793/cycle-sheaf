@@ -5,7 +5,8 @@
 ![Figure 1: End-to-End MS/MS Structure Elucidation Ecosystem](assets/fig1_ecosystem.png)
 
 [![Release v1.0](https://img.shields.io/badge/Release-v1.0-111827.svg)](https://github.com/mkrishna793/cycle-sheaf/releases/tag/v1.0)
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25419865.svg)](https://doi.org/10.5281/zenodo.25419865)
+[![ChemRxiv](https://img.shields.io/badge/ChemRxiv-10.26434%2Fchemrxiv.15014760%2Fv1-B91C1C.svg)](https://doi.org/10.26434/chemrxiv.15014760/v1)
+[![Zenodo DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25419865.svg)](https://doi.org/10.5281/zenodo.25419865)
 [![Code License: MIT](https://img.shields.io/badge/Code-MIT-green.svg)](LICENSE)
 [![Paper & Data: CC-BY-4.0](https://img.shields.io/badge/Paper%20%26%20Data-CC--BY--4.0-blue.svg)](LICENSE-CC-BY-4.0)
 [![Hugging Face](https://img.shields.io/badge/Hugging%20Face-itz--mohana-yellow)](https://huggingface.co/itz-mohana)
@@ -13,7 +14,7 @@
 [![Enveda CASMI 2026](https://img.shields.io/badge/Enveda%20CASMI%202026-Solo%20Silver%20(%23219%2F7275)-C0C0C0)](#reference-track--blind-enveda-casmi-2026-appendix-b)
 
 > **v1.0 Release Summary:**
-> - **Manuscript (`v1.0`, 23 pages, Dec 2026):** [CycleSheaf_MS_v3_ApexGen_25M_v1.0.pdf](https://github.com/mkrishna793/cycle-sheaf/blob/v1.0/CycleSheaf_MS_v3_ApexGen_25M_v1.0.pdf) — Permanent DOI: [`10.5281/zenodo.25419865`](https://doi.org/10.5281/zenodo.25419865) (MD5 `277f5d2272231bf7ce1e7e2febd01259`).
+> - **ChemRxiv Preprint (`v1`, 22 Dec 2026):** [`10.26434/chemrxiv.15014760/v1`](https://doi.org/10.26434/chemrxiv.15014760/v1) — **Zenodo Archive (`v1.0`):** [`10.5281/zenodo.25419865`](https://doi.org/10.5281/zenodo.25419865) — [PDF (23 pp.)](https://github.com/mkrishna793/cycle-sheaf/blob/v1.0/CycleSheaf_MS_v3_ApexGen_25M_v1.0.pdf) (MD5 `277f5d2272231bf7ce1e7e2febd01259`).
 > - **Public Weights & Corpus:** [`PerturbMS-25M`](https://huggingface.co/datasets/itz-mohana/perturbms-25m) (6.993 GB), [`CycleSheaf-MS v3`](https://huggingface.co/itz-mohana/apexms-74m-cyclesheaf-v3) (`92,179,637` params, legacy `74m` slug), and [`ApexGen-25M`](https://huggingface.co/itz-mohana/apexgen-25m-stage5) (`25,998,518` params).
 > - **Licensing:** Source code is **MIT** ([`LICENSE`](LICENSE)). Paper, figures, and `PerturbMS-25M` corpus/metadata are **CC-BY-4.0** ([`LICENSE-CC-BY-4.0`](LICENSE-CC-BY-4.0)).
 
@@ -208,15 +209,15 @@ cycle-sheaf/
 ## Citation
 
 ```bibtex
-@misc{nannuru2026cyclesheaf,
+@article{nannuru2026cyclesheaf,
   title        = {CycleSheaf-MS v3 \& ApexGen-25M (v1.0): Physics-Grounded Foundation Models, Causal Perturbation Corpora, and Zero-Direct-Overlap Evaluation for Tandem Mass Spectrometry},
   author       = {Nannuru, Mohana Krishna},
   year         = {2026},
   month        = dec,
-  version      = {v1.0},
-  doi          = {10.5281/zenodo.25419865},
-  url          = {https://doi.org/10.5281/zenodo.25419865},
-  note         = {Code: https://github.com/mkrishna793/cycle-sheaf/releases/tag/v1.0; Weights \& Data: https://huggingface.co/itz-mohana; Repro Kernel: nagabhanuja/massspecgym-official-2990-benchmark}
+  journal      = {ChemRxiv},
+  doi          = {10.26434/chemrxiv.15014760/v1},
+  url          = {https://doi.org/10.26434/chemrxiv.15014760/v1},
+  note         = {Zenodo v1.0 Archive: https://doi.org/10.5281/zenodo.25419865; Code: https://github.com/mkrishna793/cycle-sheaf/releases/tag/v1.0; Weights \& Data: https://huggingface.co/itz-mohana; Repro Kernel: nagabhanuja/massspecgym-official-2990-benchmark}
 }
 ```
 
